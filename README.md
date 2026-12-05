@@ -64,7 +64,7 @@ JSON sâu tối đa 8 mức; văn bản tối đa 20.000 từ. Đầu ra tối �
 Preview hiển thị 8 dòng đầu và rút gọn các ô dài; file tải xuống giữ nội dung đầy đủ.
 
 CSV escape các ô chuỗi bắt đầu bằng ký tự có thể được bảng tính hiểu là công
-thức. Các số JSON thực được giữ là giá trị số. Thống kê văn bản là đếm token,
+thức, kể cả sau khoảng trắng hoặc ở dạng ký tự công thức full-width. Các số JSON hữu hạn được giữ là giá trị số; số vượt phạm vi hữu hạn bị từ chối (kể cả trong dữ liệu lồng nhau). Không bảo đảm mọi phần mềm bảng tính xử lý CSV giống nhau. Thống kê văn bản là đếm token,
 không phải tóm tắt hoặc suy luận bằng mô hình. Không có gọi API bên ngoài,
 crawl web, gửi bài hay lưu khóa API.
 

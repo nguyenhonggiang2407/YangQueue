@@ -137,3 +137,24 @@ test('mobile supports UTF-8 upload, safe rendering, navigation and result previe
   assert.deepEqual(errors, []);
   await context.close();
 });
+
+test('worker download protects whitespace-prefixed formulas without altering numeric values', async () => {
+  const { context, page, errors } = await setup(true);
+  try {
+    await page.locator('#new-job').click();
+    await page.locator('#job-title').fill('CSV safety');
+    await page.locator('#job-type').selectOption('json-csv');
+    await page.locator('#job-input').fill('[{"name":" =1+1","amount":-3}]');
+    await page.locator('#submit-job').click();
+    await expect(page.locator('#detail-status')).toHaveText('Thành công', { timeout: 15000 });
+    const pending = page.waitForEvent('download');
+    await page.locator('#download-result').click();
+    const file = await pending;
+    const output = readFileSync(await file.path());
+    assert.ok(output.toString('utf8').includes("\"' =1+1\",\"-3\""));
+    assert.equal(createHash('sha256').update(output).digest('hex'), await page.locator('#result-sha').textContent());
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
