@@ -390,3 +390,19 @@ test('shutdown returns unfinished work to retry state', async () => {
     store.close();
   }
 });
+
+test('CSV protects formula-like strings after whitespace and full-width prefixes', () => {
+  for (const value of [' =1+1', '\ttext', '\ntext', '\rtext', '\u00a0@cmd', '＝1+1', '  ＋2'])
+    assert.equal(csvCell(value), '"' + "'" + value + '"');
+  assert.equal(csvCell(' ordinary text '), '" ordinary text "');
+  assert.equal(csvCell(-3), '"-3"');
+  const output = processJob(job('csv-clean', 'name\n" =1+1"\n', { trim: false }));
+  assert.ok(output.content.includes("\"' =1+1\""));
+  assert.deepEqual(output.report.preview, [[' =1+1']]);
+});
+test('non-finite JSON numbers fail permanently before CSV conversion, including nested values', () => {
+  for (const input of ['[{"x":1e400}]', '[{"x":{"nested":-1e400}}]', '[{"x":[1e400]}]'])
+    assert.throws(() => processJob(job('json-csv', input)), (err) => err.code === 'JSON_NUMBER' && err.retryable === false);
+  const output = processJob(job('json-csv', '[{"x":-3,"name":" =1+1"}]'));
+  assert.ok(output.content.includes("\"-3\",\"' =1+1\""));
+});
